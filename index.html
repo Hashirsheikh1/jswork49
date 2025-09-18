@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  <h3>Enter time in 24-hour format (e.g., 1900 → 7:00 pm)</h3>
+  <input id="time24" type="text" placeholder="HHMM or HH:MM">
+  <button id="convertBtn">Convert</button>
+  <p id="result"></p>
+
+  <script>
+    function convert() {
+      const out = document.getElementById('result');
+      let s = document.getElementById('time24').value.trim().replace(':', '');
+      const ok = /^([01]\d|2[0-3])[0-5]\d$/.test(s);
+      if (!ok) {
+        out.textContent = 'Enter a valid time between 0000 and 2359.';
+        return;
+      }
+
+      const hour24 = parseInt(s.slice(0, 2), 10);
+      const min = parseInt(s.slice(2, 4), 10);
+
+      let hour12, suffix;
+      if (hour24 === 0) {
+        hour12 = 12;
+        suffix = 'am';
+      } else if (hour24 < 12) {
+        hour12 = hour24;
+        suffix = 'am';
+      } else if (hour24 === 12) {
+        hour12 = 12;
+        suffix = 'pm';
+      } else {
+        hour12 = hour24 - 12;
+        suffix = 'pm';
+      }
+
+      let period;
+      if (hour24 < 12) period = 'morning';
+      else if (hour24 < 17) period = 'afternoon';
+      else if (hour24 < 21) period = 'evening';
+      else period = 'night';
+
+      out.textContent = `${hour12}:${String(min).padStart(2, '0')} ${suffix} (${period})`;
+    }
+
+    document.getElementById('convertBtn').addEventListener('click', convert);
+    document.getElementById('time24').addEventListener('keydown', e => {
+      if (e.key === 'Enter') convert();
+    });
+  </script>
+</body>
+</html>
